@@ -53,14 +53,7 @@ cd incident-service && npm i && cd ..
 ### 3. Iniciar LocalStack con Docker
 
 ```bash
-# Iniciar LocalStack (asegúrate de tener Docker corriendo)
-docker run -d \
-  --name localstack \
-  -p 4566:4566 \
-  -p 4571:4571 \
-  -e SERVICES=sqs,sns,events,lambda \
-  -e DEBUG=1 \
-  localstack/localstack
+localstack start 
 ```
 
 ### 4. Crear la base de datos PostgreSQL
