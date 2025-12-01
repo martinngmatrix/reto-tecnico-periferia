@@ -1,0 +1,113 @@
+openapi: 3.0.0
+info:
+  title: Servicio de Ingesta de Telemetría (CCDS)
+  version: 1.0.0
+  description: API para recibir datos de telemetría de vehículos y encolarlos para procesamiento asíncrono.
+
+servers:
+  - url: http://localhost:3000/local
+    description: Entorno de desarrollo local (Serverless Offline)
+  - url: https://api.yourdomain.com/telemetry
+    description: Entorno de producción
+
+paths:
+  /telemetry:
+    post:
+      tags:
+        - Telemetría
+      summary: Ingestar un registro de telemetría de un vehículo
+      operationId: ingestTelemetry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TelemetryIngest'
+            example:
+              vehicleId: dd4109e6-0678-4b97-a2d5-ee91c32922e8
+              timestamp: '2025-11-30T14:00:00Z'
+              speed: 150
+              acceleration: -3
+              latitude: -13.1
+              longitude: -78.34
+              heading: 85
+              load: 2500
+      responses:
+        '202':
+          description: Aceptado. La solicitud ha sido recibida y encolada (SQS) para procesamiento asíncrono.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IngestResponse'
+              example:
+                status: accepted
+                messageId: ff796a3f-cd1b-4855-a803-a3989e9e515b
+        '400':
+          description: Datos de entrada inválidos. Error de validación Joi.
+        '500':
+          description: Error interno del servidor.
+
+components:
+  schemas:
+    TelemetryIngest:
+      type: object
+      required:
+        - vehicleId
+        - timestamp
+      properties:
+        vehicleId:
+          type: string
+          format: uuid
+          description: Identificador único del vehículo.
+        timestamp:
+          type: string
+          format: date-time
+          description: Marca de tiempo en formato ISO 8601 del momento de la lectura.
+        latitude:
+          type: number
+          format: float
+          description: Latitud del vehículo.
+        longitude:
+          type: number
+          format: float
+          description: Longitud del vehículo.
+        speed:
+          type: number
+          format: float
+          description: Velocidad actual del vehículo (ej. km/h).
+        acceleration:
+          type: number
+          format: float
+          description: Aceleración del vehículo (ej. m/s²).
+        heading:
+          type: number
+          format: float
+          description: Dirección del vehículo (ej. grados, 0-360).
+        load:
+          type: number
+          format: float
+          description: Carga o peso actual del vehículo (ej. kg).
+      example:
+        vehicleId: dd4109e6-0678-4b97-a2d5-ee91c32922e8
+        timestamp: '2025-11-30T14:00:00Z'
+        speed: 150
+        latitude: -13.1
+
+    IngestResponse:
+      type: object
+      required:
+        - status
+        - messageId
+      properties:
+        status:
+          type: string
+          enum:
+            - accepted
+          description: Indica que el mensaje fue aceptado y encolado.
+        messageId:
+          type: string
+          format: uuid
+          description: ID único asignado al mensaje antes de ser enviado a SQS.
+      example:
+        status: accepted
+        messageId: ff796a3f-cd1b-4855-a803-a3989e9e515b
