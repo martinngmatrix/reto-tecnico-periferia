@@ -1,0 +1,25 @@
+{
+  "name": "telemetry-api",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@aws-sdk/client-sqs": "^3.940.0",
+    "aws-lambda": "^1.0.7",
+    "dotenv": "^17.2.3",
+    "joi": "^18.0.2",
+    "uuid": "^13.0.0"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.159",
+    "@types/node": "^24.10.1",
+    "serverless-offline": "^14.4.0",
+    "serverless-offline-sqs": "^8.0.0",
+    "typescript": "^5.9.3"
+  }
+}

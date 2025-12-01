@@ -1,0 +1,38 @@
+service: telemetry-processor
+frameworkVersion: "4"
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: us-east-1
+  stage: local
+  environment:
+    AWS_REGION: us-east-1
+    PG_CONNECTION: ${env:PG_CONNECTION}
+    EVENT_BUS_NAME: ${env:EVENT_BUS_NAME}
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - sqs:ReceiveMessage
+            - sqs:DeleteMessage
+            - sqs:GetQueueAttributes
+          Resource: arn:aws:sqs:us-east-1:000000000000:telemetry-queue
+
+plugins:
+  - serverless-localstack
+
+custom:
+  localstack:
+    stages:
+      - local
+    host: http://localhost
+    edgePort: 4566
+
+functions:
+  process:
+    handler: src/handler.handler
+    events:
+      - sqs:
+          arn: arn:aws:sqs:us-east-1:000000000000:telemetry-queue

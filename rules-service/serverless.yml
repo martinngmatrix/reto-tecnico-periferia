@@ -1,0 +1,28 @@
+service: rules-service
+frameworkVersion: "4"
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: us-east-1
+  stage: local
+  environment:
+    AWS_REGION: us-east-1
+    PG_CONNECTION: ${env:PG_CONNECTION}
+    EVENT_BUS_NAME: ${env:EVENT_BUS_NAME}
+
+plugins:
+  - serverless-localstack
+
+custom:
+  serverless-offline:
+    lambdaPort: 3010
+  localstack:
+      stages:
+        - local
+      host: http://localhost
+      edgePort: 4566
+
+functions:
+  evaluate:
+    handler: src/handler.handler

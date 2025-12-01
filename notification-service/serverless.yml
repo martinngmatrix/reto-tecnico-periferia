@@ -1,0 +1,27 @@
+service: notification-service
+frameworkVersion: "4"
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: us-east-1
+  stage: local
+  environment:
+    AWS_REGION: us-east-1
+    SNS_TOPIC_ARN: ${env:SNS_TOPIC_ARN}
+
+plugins:
+  - serverless-localstack
+
+custom:
+  serverless-offline:
+    lambdaPort: 3020
+  localstack:
+      stages:
+        - local
+      host: http://localhost
+      edgePort: 4566
+
+functions:
+  notify:
+    handler: src/handler.handler

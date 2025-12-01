@@ -1,0 +1,22 @@
+service: telemetry-api
+frameworkVersion: "4"
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: us-east-1
+  stage: local
+  environment:
+    AWS_REGION: us-east-1
+    SQS_QUEUE_URL: ${env:SQS_QUEUE_URL}
+
+plugins:
+  - serverless-offline
+
+functions:
+  ingest:
+    handler: src/handler.handler
+    events:
+      - http:
+          path: /telemetry
+          method: post
